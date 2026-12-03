@@ -1,75 +1,30 @@
-# React + TypeScript + Vite
+# Acid Synth
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A browser-based acid music tool: a 303-style bass synth, a drum machine and a 16-step sequencer, with a 3D scene that moves in sync with the music. Make a beat, share it as a link, export it as audio. No account, no backend.
 
-Currently, two official plugins are available:
+> **Status:** early development (Sprint 0 of 8). See the [roadmap](docs/sprints/roadmap.md).
+> "Acid Synth" is a working name. This project is not affiliated with Roland or Behringer.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run it locally
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Open the address Vite prints (usually http://localhost:5173) and press **Start**. Browsers only allow audio after a click.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Tech
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Vite · React · TypeScript · [Tone.js](https://tonejs.github.io/) · Zustand · React Three Fiber
 
-```
+## Documentation
+
+- [Architecture](docs/architecture.md): layers, data flow, how audio and visuals stay in sync
+- [Roadmap](docs/sprints/roadmap.md)
+- [Feature dossiers](docs/features/): one design dossier per feature
+- [Architecture decisions](docs/adr/)
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
