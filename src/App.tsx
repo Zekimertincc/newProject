@@ -1,4 +1,4 @@
-import {StartButton} from './ui/startButton'
+import {StartButton} from './ui/StartButton'
 
 
 import './App.css'

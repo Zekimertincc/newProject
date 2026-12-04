@@ -9,8 +9,7 @@ export function StartButton() {
   let disabled = false
   let message = ''
 
-  // TODO: tabloya göre label, disabled ve message'ı ayarla
-  // (supported false ise ne olacak? status 'starting' ise? 'ready'? 'error'?)
+  // Label, disabled state and message are derived from the status (CU0.1 dossier).
     if (!supported) {
         label = 'Web Audio not supported'
         disabled = true
@@ -22,12 +21,11 @@ export function StartButton() {
     } else if (status === 'ready') {
         label = 'Audio Ready'
         disabled = true
-        message = 'Audio is ready to use.'
     } else if (status === 'error') {
-        label = 'Error Starting Audio'
-        disabled = true
-        message = 'There was an error starting the audio.'
-    } 
+        // E02: stay enabled so the user can retry.
+        label = 'Retry'
+        message = 'Could not start audio. Please try again.'
+    }
   return (
     <div>
       <button disabled={disabled} onClick={() => void startAudio()}>

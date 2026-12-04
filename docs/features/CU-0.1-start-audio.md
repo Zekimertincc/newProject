@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | **Sprint** | 0 |
-| **Status** | In progress (engine done, UI pending the Sprint 0 fixes) |
+| **Status** | Implemented (manual acceptance tests pending) |
 | **Layers** | engine, ui |
 | **Last updated** | 2026-12-03 |
 
@@ -81,14 +81,16 @@ sequenceDiagram
 | | `onAudioStatusChange(listener): () => void` | Subscribe; the returned function unsubscribes |
 | `src/engine/index.ts` | re-exports the above | The engine's only door |
 | `src/ui/useAudioStatus.ts` | `useAudioStatus(): AudioStatus` | Binds the engine status to React via `useSyncExternalStore` |
-| `src/ui/StartButton.tsx` | `StartButton()` | Label, disabled state and message derived from status (no React state) |
+| `src/ui/StartButton.tsx` | `StartButton()` | Label, disabled state and message derived from status (no React state). `ready`: "Audio Ready", disabled, no message. `error`: "Retry", enabled, E02 message |
 
 **Rule → code map**
 
 - **R1:** `StartButton`'s `onClick` calls `startAudio()` directly.
 - **R2:** `startAudio()` returns early when `status === 'ready'`.
-- **R3:** the in-flight start is kept in the module variable `pending`; a second call returns it.
-- **R4:** only `setStatus()` (private to `audio.ts`) changes the status, and it notifies every listener.
+- **R3:** the in-flight start is kept in the module variable `pending`; a second call returns it. `startAudio()` clears `pending` in its own `finally`, after the assignment, so a synchronous throw from `Tone.start()` cannot leave `pending` stuck on a finished promise (which would block retry).
+- **R4:** only `setStatus()` (private to `audio.ts`) changes the status, and it notifies every listener. Retry from `error` works because `StartButton` stays enabled in `error` and `pending` is `null` again.
+- **E01:** `StartButton` checks `isWebAudioSupported()` and disables itself with the E01 message.
+- **E02:** `doStart()` sets `error` when the context is not `running` or `Tone.start()` throws; `StartButton` shows "Retry" (enabled) and the E02 message.
 
 ## 4. Acceptance tests
 
@@ -106,3 +108,4 @@ sequenceDiagram
 | 2026-11-23 | Engine (`audio.ts`) written by hand |
 | 2026-11-24 | `useAudioStatus` and `StartButton` written |
 | 2026-12-03 | Dossier moved into the repo, translated to English |
+| 2026-12-03 | Sprint 0 fixes: `StartButton.tsx` renamed (PascalCase); E02 state enabled as "Retry" with the E02 message; no message in `ready`; `pending` cleanup moved from `doStart()` into `startAudio()`; `audio.ts` comments translated to English |

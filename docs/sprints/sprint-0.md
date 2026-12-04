@@ -17,7 +17,7 @@
 
 | ID | Feature | Dossier | Status |
 | --- | --- | --- | --- |
-| CU0.1 | Start audio | [CU-0.1-start-audio](../features/CU-0.1-start-audio.md) | Engine done, UI in progress |
+| CU0.1 | Start audio | [CU-0.1-start-audio](../features/CU-0.1-start-audio.md) | Implemented, acceptance tests pending |
 | CU0.2 | Play a test note | [CU-0.2-test-note](../features/CU-0.2-test-note.md) | To do |
 
 ## Acceptance tests

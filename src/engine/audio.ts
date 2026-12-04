@@ -1,18 +1,18 @@
 import * as Tone from 'tone'
 
-// Ses durumunun tek tanımı
+// The single definition of the audio status
 export type AudioStatus = 'idle' | 'starting' | 'ready' | 'error'
 
-// ── Modülün kendi durumu (dışarı export edilmez) ──
-// 1) Şu anki durum, 'idle' ile başlar
+// ── The module's own state (not exported) ──
+// 1) The current status, starts as 'idle'
 let status: AudioStatus = 'idle'
 
-// 2) Süren başlatmanın Promise'i: başlatma yoksa null
+// 2) The Promise of the start in progress: null when no start is running
 let pending: Promise<AudioStatus> | null = null
-// 3) Dinleyicilerin listesi (Set kullanmak işini kolaylaştırır)
+// 3) The list of listeners (a Set makes adding/removing easy)
 const listeners: Set<(s: AudioStatus) => void> = new Set()
-// Durumu değiştirir ve bütün dinleyicilere haber verir.
-// Export edilmez: durum sadece bu dosyanın içinden değişir.
+// Changes the status and notifies every listener.
+// Not exported: the status changes only from inside this file.
 function setStatus(next: AudioStatus): void {
     status = next;
     console.log("Audio status changed to:", next);
@@ -20,7 +20,7 @@ function setStatus(next: AudioStatus): void {
     
 }
 
-// E01: Tarayıcı Web Audio destekliyor mu?
+// E01: does the browser support Web Audio?
 export function isWebAudioSupported(): boolean {
   if ('AudioContext' in window || 'webkitAudioContext' in window) {
    return true;
@@ -30,13 +30,13 @@ export function isWebAudioSupported(): boolean {
   
 }
 
-// Anlık durumu döner
+// Returns the current status
 export function getAudioStatus(): AudioStatus {
   return status
 }
 
-// Durum değişince listener çağrılır.
-// Dönen fonksiyon çağrılınca abonelik iptal olur.
+// The listener is called when the status changes.
+// Calling the returned function unsubscribes.
 export function onAudioStatusChange(listener: (s: AudioStatus) => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
@@ -56,25 +56,30 @@ async function doStart(): Promise<AudioStatus> {
         console.error("Error starting audio:", error);
         setStatus('error');
         return 'error';
-    } finally {
-        pending = null;
     }
 }
-// CU0.1: sesi başlatır. Sadece bir click handler'ın içinden çağrılmalı.
+// CU0.1: starts audio. Must be called only from inside a click handler.
 export async function startAudio(): Promise<AudioStatus> {
-  // a) Destek yoksa  → durum 'error' (E01), dön
+  // a) Not supported   → status 'error' (E01), return
     if (!isWebAudioSupported()) {
         setStatus('error');
         return 'error';
     }
-  // b) Zaten 'ready'     → hiçbir şey yapma, dön
+  // b) Already 'ready'  → do nothing, return
     if (status === 'ready') {  
         return 'ready';
     }
-  // c) Zaten 'starting'  → süren başlatmanın sonucunu bekle, dön
+  // c) Already 'starting' → await the start in progress, return
     if (pending) {
         return pending;
     }
+  // d) Start, and clear pending here (not inside doStart): if Tone.start()
+  //    threw synchronously, doStart's cleanup would run before this assignment
+  //    and leave pending stuck on a finished promise.
     pending = doStart();
-    return pending
+    try {
+        return await pending;
+    } finally {
+        pending = null;
+    }
 }
