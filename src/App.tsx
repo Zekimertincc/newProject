@@ -1,18 +1,13 @@
-import {StartButton} from './ui/StartButton'
-
-
-import './App.css'
-
+import { StartButton } from './ui/StartButton'
+import { TestNoteButton } from './ui/TestNoteButton'
 
 function App() {
-  
-
   return (
-
-    
-  
-    <StartButton/>
-    
+    <main>
+      <h1>Acid Synth</h1>
+      <StartButton />
+      <TestNoteButton />
+    </main>
   )
 }
 
